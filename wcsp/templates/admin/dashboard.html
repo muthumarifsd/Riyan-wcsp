@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block content %}
+{% if session.get('role') == 'Staff' %}
+<div class="page-heading staff-heading" data-aos="fade-up">
+    <div>
+        <p>Daily counter workspace</p>
+        <h1>Staff Dashboard</h1>
+    </div>
+    <div class="quick-actions">
+        <a class="btn btn-primary" href="{{ url_for('customer_new') }}"><i class="fa-solid fa-user-plus"></i> Customer</a>
+        <a class="btn btn-success" href="{{ url_for('payments') }}"><i class="fa-solid fa-indian-rupee-sign"></i> Payment</a>
+        <a class="btn btn-dark" href="{{ url_for('reports') }}"><i class="fa-solid fa-file-lines"></i> Report</a>
+    </div>
+</div>
+
+<div class="metric-grid staff-metrics">
+    {% set staff_cards = [
+        ("Today's Customers", metrics.today_customers, 'fa-user-plus', 'teal'),
+        ("Today's Payments", metrics.today_payments, 'fa-receipt', 'blue'),
+        ('Daily Collection', metrics.daily_collection|money, 'fa-indian-rupee-sign', 'green'),
+        ('Total Customers', metrics.total_customers, 'fa-users', 'amber')
+    ] %}
+    {% for label, value, icon, tone in staff_cards %}
+    <div class="metric-card glass-panel {{ tone }}" data-aos="fade-up" data-aos-delay="{{ loop.index * 50 }}">
+        <i class="fa-solid {{ icon }}"></i>
+        <span>{{ label }}</span>
+        <strong class="counter" data-count="{{ value if value is number else '' }}">{{ value }}</strong>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="content-grid staff-grid">
+    <section class="glass-panel table-panel" data-aos="fade-up">
+        <div class="panel-title"><h2>Recent Customers</h2><span class="live-count">{{ metrics.total_customers }}</span></div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Name</th><th>Phone</th><th>Type</th></tr></thead>
+                <tbody>
+                {% for customer in metrics.recent_customers %}
+                <tr><td>{{ customer.name }}</td><td>{{ customer.phone }}</td><td><span class="badge text-bg-primary">{{ customer.customer_type }}</span></td></tr>
+                {% else %}<tr><td colspan="3" class="text-center">No customers found.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="glass-panel table-panel" data-aos="fade-up">
+        <div class="panel-title"><h2>Recent Payments</h2><span class="live-count">{{ metrics.total_payments }}</span></div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for payment in metrics.recent_payments %}
+                <tr><td>{{ payment.customer.name }}</td><td>{{ payment.amount|money }}</td><td>{{ payment.method }}</td><td>{{ payment.payment_date }}</td></tr>
+                {% else %}<tr><td colspan="4" class="text-center">No payments found.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<section class="glass-panel table-panel report-summary" data-aos="fade-up">
+    <div class="panel-title">
+        <h2>Daily Report Summary</h2>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('reports', type='daily') }}"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a>
+    </div>
+    <div class="summary-strip">
+        <div><span>Payments</span><strong>{{ metrics.today_payments }}</strong></div>
+        <div><span>Collection</span><strong>{{ metrics.daily_collection|money }}</strong></div>
+        <div><span>Customers Added</span><strong>{{ metrics.today_customers }}</strong></div>
+    </div>
+</section>
+{% else %}
+<div class="page-heading admin-heading" data-aos="fade-up">
+    <div>
+        <p>Complete business command center</p>
+        <h1>Admin Dashboard</h1>
+    </div>
+    <div class="quick-actions">
+        <a class="btn btn-primary" href="{{ url_for('customer_new') }}"><i class="fa-solid fa-user-plus"></i> Customer</a>
+        <a class="btn btn-success" href="{{ url_for('payments') }}"><i class="fa-solid fa-indian-rupee-sign"></i> Payment</a>
+        <a class="btn btn-dark" href="{{ url_for('deliveries') }}"><i class="fa-solid fa-truck"></i> Delivery</a>
+    </div>
+</div>
+
+<div class="metric-grid">
+    {% set cards = [
+        ('Total Customers', metrics.total_customers, 'fa-users', 'teal'),
+        ('Total Products', metrics.total_products, 'fa-boxes-stacked', 'blue'),
+        ('Total Orders', metrics.total_orders, 'fa-cart-shopping', 'amber'),
+        ('Revenue', metrics.today_income|money, 'fa-indian-rupee-sign', 'green'),
+        ('Pending Deliveries', metrics.pending_deliveries, 'fa-clock', 'orange'),
+        ('Completed Deliveries', metrics.completed_deliveries, 'fa-circle-check', 'violet'),
+        ('Total Payments', metrics.total_payments, 'fa-receipt', 'rose'),
+        ("Today's Deliveries", metrics.today_deliveries, 'fa-calendar-day', 'cyan')
+    ] %}
+    {% for label, value, icon, tone in cards %}
+    <div class="metric-card glass-panel {{ tone }}" data-aos="fade-up" data-aos-delay="{{ loop.index * 40 }}">
+        <i class="fa-solid {{ icon }}"></i>
+        <span>{{ label }}</span>
+        <strong class="counter" data-count="{{ value if value is number else '' }}">{{ value }}</strong>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="dashboard-charts">
+    <section class="glass-panel chart-panel" data-aos="fade-up">
+        <h2>Monthly Sales Graph</h2>
+        <canvas id="revenueChart" data-labels='{{ metrics.monthly_revenue["labels"]|tojson }}' data-values='{{ metrics.monthly_revenue["values"]|tojson }}'></canvas>
+    </section>
+    <section class="glass-panel chart-panel" data-aos="fade-up">
+        <h2>Revenue Pie Chart</h2>
+        <canvas id="revenuePieChart" data-stats='{{ metrics.payment_stats|tojson }}'></canvas>
+    </section>
+    <section class="glass-panel chart-panel" data-aos="fade-up">
+        <h2>Delivery Status Chart</h2>
+        <canvas id="deliveryStatusChart" data-stats='{{ metrics.delivery_stats|tojson }}'></canvas>
+    </section>
+</div>
+
+<div class="content-grid">
+    <section class="glass-panel table-panel" data-aos="fade-up">
+        <div class="panel-title"><h2>Recent Payments</h2><span class="live-count">{{ metrics.total_payments }}</span></div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Customer</th><th>Cans</th><th>Amount</th><th>Method</th></tr></thead>
+                <tbody>
+                {% for payment in metrics.recent_payments %}
+                <tr><td>{{ payment.customer.name }}</td><td>{{ payment.number_of_cans }}</td><td>{{ payment.amount|money }}</td><td>{{ payment.method }}</td></tr>
+                {% else %}<tr><td colspan="4" class="text-center">No payments found.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="glass-panel table-panel" data-aos="fade-up">
+        <div class="panel-title"><h2>Recent Deliveries</h2><span class="live-count">{{ metrics.total_deliveries }}</span></div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Customer</th><th>Cans</th><th>Status</th><th>Time</th></tr></thead>
+                <tbody>
+                {% for delivery in metrics.recent_deliveries %}
+                <tr><td>{{ delivery.customer.name }}</td><td>{{ delivery.number_of_cans }}</td><td><span class="badge text-bg-{{ 'success' if delivery.status == 'Delivered' else 'warning' }}">{{ delivery.status }}</span></td><td>{{ delivery.delivery_time.strftime('%d %b') }}</td></tr>
+                {% else %}<tr><td colspan="4" class="text-center">No deliveries found.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<section class="glass-panel table-panel" data-aos="fade-up">
+    <div class="panel-title"><h2>Recent Customers</h2><span class="live-count">{{ metrics.total_customers }}</span></div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Type</th><th>Created</th></tr></thead>
+            <tbody>
+            {% for customer in metrics.recent_customers %}
+            <tr><td>{{ customer.name }}</td><td>{{ customer.phone }}</td><td>{{ customer.address }}</td><td><span class="badge text-bg-primary">{{ customer.customer_type }}</span></td><td>{{ customer.created_at.strftime('%d %b %Y') }}</td></tr>
+            {% else %}<tr><td colspan="5" class="text-center">No customers found.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

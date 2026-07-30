@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+    <div><p>Product Management</p><h1>Products</h1></div>
+    {% if session.get('role') == 'Admin' %}<a class="btn btn-primary" href="{{ url_for('product_new') }}"><i class="fa-solid fa-plus"></i> Add Product</a>{% endif %}
+</div>
+<div class="product-grid">
+    {% for product in products %}
+    <article class="product-card glass-panel" data-aos="fade-up" data-aos-delay="{{ loop.index * 60 }}">
+        <img src="{{ url_for('static', filename='images/' ~ product.image) }}" alt="{{ product.name }}">
+        <div>
+            <h2>{{ product.name }}</h2>
+            <p>{{ product.description }}</p>
+            <div class="product-meta"><span>{{ product.price|money }}</span><span>{{ product.stock }} stock</span></div>
+            <a class="btn btn-primary w-100" href="{{ url_for('product_detail', product_id=product.id) }}"><i class="fa-solid fa-eye"></i> View</a>
+            {% if session.get('role') == 'Admin' %}
+            <div class="d-flex gap-2 mt-2">
+                <a class="btn btn-outline-secondary flex-fill" href="{{ url_for('product_edit', product_id=product.id) }}"><i class="fa-solid fa-pen"></i></a>
+                <form method="post" action="{{ url_for('product_delete', product_id=product.id) }}" class="delete-form flex-fill"><button class="btn btn-outline-danger w-100"><i class="fa-solid fa-trash"></i></button></form>
+            </div>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endblock %}

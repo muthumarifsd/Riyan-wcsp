@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><p>Global Search</p><h1>Results for "{{ query }}"</h1></div></div>
+<div class="content-grid">
+    <section class="glass-panel table-panel"><h2>Customers</h2>{% include "partials/customer_table.html" %}</section>
+    <section class="glass-panel table-panel"><h2>Orders</h2><div class="table-responsive"><table class="table"><tbody>{% for order in orders %}<tr><td>{{ order.customer.name }}</td><td>{{ order.status }}</td><td>{{ order.total_amount|money }}</td></tr>{% else %}<tr><td>No orders found.</td></tr>{% endfor %}</tbody></table></div></section>
+    <section class="glass-panel table-panel"><h2>Payments</h2><div class="table-responsive"><table class="table"><tbody>{% for payment in payments %}<tr><td>{{ payment.customer.name }}</td><td>{{ payment.method }}</td><td>{{ payment.amount|money }}</td></tr>{% else %}<tr><td>No payments found.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+{% endblock %}

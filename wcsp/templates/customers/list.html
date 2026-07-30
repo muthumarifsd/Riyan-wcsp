@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+    <div><p>Customer Management</p><h1>Customers</h1></div>
+    <a class="btn btn-primary" href="{{ url_for('customer_new') }}"><i class="fa-solid fa-user-plus"></i> Add Customer</a>
+</div>
+<section class="glass-panel table-panel">
+    <form class="filter-row mb-3"><input class="form-control" name="q" value="{{ query }}" placeholder="Search by name, phone, or type"><button class="btn btn-dark"><i class="fa-solid fa-search"></i></button></form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Name</th><th>Phone</th><th>Type</th><th>Address</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td>{{ customer.name }}</td><td>{{ customer.phone }}</td><td><span class="badge text-bg-primary">{{ customer.customer_type }}</span></td><td>{{ customer.address }}</td>
+                <td class="text-end action-cell">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('customer_detail', customer_id=customer.id) }}"><i class="fa-solid fa-eye"></i></a>
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('customer_edit', customer_id=customer.id) }}"><i class="fa-solid fa-pen"></i></a>
+                    {% if session.get('role') == 'Admin' %}
+                    <form method="post" action="{{ url_for('customer_delete', customer_id=customer.id) }}" class="d-inline delete-form"><button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}<tr><td colspan="5" class="text-center">No customers found.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

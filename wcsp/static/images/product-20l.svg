@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320" role="img" aria-label="20 litre water can">
+  <rect width="420" height="320" rx="24" fill="#f0fdfa"/>
+  <path d="M132 100c0-42 34-76 76-76h4c42 0 76 34 76 76v126c0 47-38 85-85 85s-85-38-85-85z" fill="#ccfbf1" stroke="#0f766e" stroke-width="8"/>
+  <rect x="176" y="18" width="68" height="44" rx="12" fill="#115e59"/>
+  <path d="M147 117h126" stroke="#99f6e4" stroke-width="14" stroke-linecap="round"/>
+  <rect x="150" y="155" width="120" height="82" rx="12" fill="#14b8a6"/>
+  <text x="210" y="203" text-anchor="middle" font-family="Arial" font-size="34" font-weight="700" fill="white">20L</text>
+</svg>

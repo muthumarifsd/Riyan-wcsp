@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="glass-panel error-page" data-aos="zoom-in">
+    <h1>403</h1>
+    <h2>Access Denied</h2>
+    <p class="text-muted">Your role does not have permission to open this page.</p>
+    <a class="btn btn-primary" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-line"></i> Back to Dashboard</a>
+</section>
+{% endblock %}

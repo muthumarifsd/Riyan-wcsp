@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+{% set ns = namespace(total=0, cans=0) %}
+{% for payment in payments %}
+    {% set ns.total = ns.total + payment.amount|float %}
+    {% set ns.cans = ns.cans + payment.number_of_cans %}
+{% endfor %}
+
+<div class="page-heading" data-aos="fade-up">
+    <div>
+        <p>Report Module</p>
+        <h1>{{ kind.title() }} Report</h1>
+    </div>
+    <div class="quick-actions">
+        <a class="btn btn-outline-danger" href="{{ url_for('report_export', fmt='pdf', type=kind, start=start, end=end) }}">
+            <i class="fa-solid fa-file-pdf"></i> Generate PDF
+        </a>
+        <a class="btn btn-outline-primary" href="{{ url_for('report_export', fmt='excel', type=kind, start=start, end=end) }}">
+            <i class="fa-solid fa-file-excel"></i> Excel
+        </a>
+    </div>
+</div>
+
+<section class="glass-panel report-control" data-aos="fade-up">
+    <div class="report-tabs">
+        {% for item in ['daily','weekly','monthly'] %}
+        <a class="{{ 'active' if item == kind else '' }}" href="{{ url_for('reports', type=item) }}">{{ item.title() }}</a>
+        {% endfor %}
+        <a class="{{ 'active' if kind == 'custom' else '' }}" href="{{ url_for('reports', type='custom', start=start, end=end) }}">Custom Date</a>
+    </div>
+    <form class="custom-report-form" method="get">
+        <input type="hidden" name="type" value="custom">
+        <div>
+            <label class="form-label">Start Date</label>
+            <input class="form-control" type="date" name="start" value="{{ start }}" required>
+        </div>
+        <div>
+            <label class="form-label">End Date</label>
+            <input class="form-control" type="date" name="end" value="{{ end }}" required>
+        </div>
+        <button class="btn btn-aqua"><i class="fa-solid fa-chart-simple"></i> Generate</button>
+    </form>
+</section>
+
+<div class="summary-strip report-strip" data-aos="fade-up">
+    <div><span>Date Range</span><strong>{{ start }} to {{ end }}</strong></div>
+    <div><span>Total Cans</span><strong>{{ ns.cans }}</strong></div>
+    <div><span>Total Collection</span><strong>₹{{ '%.2f'|format(ns.total) }}</strong></div>
+    <div><span>Deliveries</span><strong>{{ deliveries|length }}</strong></div>
+</div>
+
+<div class="content-grid">
+    <section class="glass-panel table-panel" data-aos="fade-up">
+        <h2>Payment Details</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Customer</th><th>Cans</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for payment in payments %}
+                <tr><td>{{ payment.customer.name }}</td><td>{{ payment.number_of_cans }}</td><td>{{ payment.amount|money }}</td><td>{{ payment.method }}</td><td>{{ payment.payment_date }}</td></tr>
+                {% else %}<tr><td colspan="5" class="text-center">No payments.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="glass-panel table-panel" data-aos="fade-up">
+        <h2>Delivery Details</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Customer</th><th>Cans</th><th>Boy</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for delivery in deliveries %}
+                <tr><td>{{ delivery.customer.name }}</td><td>{{ delivery.number_of_cans }}</td><td>{{ delivery.delivery_boy }}</td><td><span class="badge text-bg-{{ 'success' if delivery.status == 'Delivered' else 'warning' }}">{{ delivery.status }}</span></td></tr>
+                {% else %}<tr><td colspan="4" class="text-center">No deliveries.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

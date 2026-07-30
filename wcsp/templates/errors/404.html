@@ -1,0 +1,2 @@
+{% extends "base.html" %}
+{% block content %}<div class="error-page glass-panel"><h1>404</h1><p>Page not found.</p><a class="btn btn-primary" href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}">Go Back</a></div>{% endblock %}

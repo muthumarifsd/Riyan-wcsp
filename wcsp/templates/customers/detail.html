@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><p>Customer Details</p><h1>{{ customer.name }}</h1></div><a class="btn btn-outline-dark" href="{{ url_for('customers') }}">Back</a></div>
+<div class="content-grid">
+    <section class="glass-panel detail-panel">
+        <h2>Profile</h2>
+        <p><i class="fa-solid fa-phone"></i> {{ customer.phone }}</p>
+        <p><i class="fa-solid fa-location-dot"></i> {{ customer.address }}</p>
+        <p><i class="fa-solid fa-tag"></i> {{ customer.customer_type }}</p>
+    </section>
+    <section class="glass-panel table-panel">
+        <h2>Recent Activity</h2>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Payment</th><th>Cans</th><th>Date</th></tr></thead><tbody>{% for payment in customer.payments[:8] %}<tr><td>{{ payment.amount|money }}</td><td>{{ payment.number_of_cans }}</td><td>{{ payment.payment_date }}</td></tr>{% else %}<tr><td colspan="3">No payments.</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320" role="img" aria-label="5 litre can">
+  <rect width="420" height="320" rx="24" fill="#fefce8"/>
+  <path d="M135 112c0-32 26-58 58-58h34c32 0 58 26 58 58v126c0 35-28 63-63 63h-24c-35 0-63-28-63-63z" fill="#fef3c7" stroke="#d97706" stroke-width="8"/>
+  <path d="M176 54c0-18 15-33 34-33s34 15 34 33" fill="none" stroke="#92400e" stroke-width="12" stroke-linecap="round"/>
+  <rect x="157" y="145" width="106" height="78" rx="12" fill="#f59e0b"/>
+  <text x="210" y="191" text-anchor="middle" font-family="Arial" font-size="30" font-weight="700" fill="white">5L</text>
+</svg>

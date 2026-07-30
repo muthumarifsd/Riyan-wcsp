@@ -1,0 +1,13 @@
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Name</th><th>Phone</th><th>Type</th><th>Address</th><th></th></tr></thead>
+        <tbody>
+        {% for customer in customers %}
+        <tr>
+            <td>{{ customer.name }}</td><td>{{ customer.phone }}</td><td><span class="badge text-bg-primary">{{ customer.customer_type }}</span></td><td>{{ customer.address }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('customer_detail', customer_id=customer.id) }}"><i class="fa-solid fa-eye"></i></a></td>
+        </tr>
+        {% else %}<tr><td colspan="5" class="text-center">No customers found.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320" role="img" aria-label="1 litre bottle">
+  <rect width="420" height="320" rx="24" fill="#ecfeff"/>
+  <path d="M182 75h56l-8 34c24 20 33 48 33 86v45c0 30-24 54-54 54s-54-24-54-54v-45c0-38 9-66 33-86z" fill="#dff8ff" stroke="#0891b2" stroke-width="8"/>
+  <rect x="179" y="35" width="62" height="40" rx="10" fill="#0f766e"/>
+  <rect x="170" y="154" width="80" height="70" rx="12" fill="#14b8a6"/>
+  <text x="210" y="193" text-anchor="middle" font-family="Arial" font-size="24" font-weight="700" fill="white">1L</text>
+</svg>

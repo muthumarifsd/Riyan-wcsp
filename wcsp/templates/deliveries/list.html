@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><p>Delivery Management</p><h1>Deliveries</h1></div></div>
+{% if session.get('role') in ['Admin', 'Staff'] %}
+<section class="glass-panel form-panel mb-4">
+    <form method="post" action="{{ url_for('delivery_new') }}" class="row g-3">
+        <div class="col-md-3"><label class="form-label">Customer Name</label><select class="form-select" name="customer_id" required>{% for customer in customers %}<option value="{{ customer.id }}">{{ customer.name }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><label class="form-label">Cans</label><input class="form-control" name="number_of_cans" type="number" min="1" required></div>
+        <div class="col-md-3"><label class="form-label">Delivery Boy</label><input class="form-control" name="delivery_boy" required></div>
+        <div class="col-md-2"><label class="form-label">Time</label><input class="form-control" name="delivery_time" type="datetime-local" required></div>
+        <div class="col-md-2"><label class="form-label">Status</label><select class="form-select" name="status">{% for s in ['Pending','Out For Delivery','Delivered'] %}<option>{{ s }}</option>{% endfor %}</select></div>
+        <div class="col-12"><button class="btn btn-primary"><i class="fa-solid fa-truck-ramp-box"></i> Assign</button></div>
+    </form>
+</section>
+{% endif %}
+<section class="glass-panel table-panel">
+    <form class="filter-row mb-3">
+        <input class="form-control" name="q" value="{{ query }}" placeholder="Search delivery">
+        <select class="form-select" name="status"><option value="">All Status</option>{% for s in ['Pending','Out For Delivery','Delivered'] %}<option value="{{ s }}" {{ 'selected' if status == s else '' }}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn btn-dark"><i class="fa-solid fa-filter"></i></button>
+    </form>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Customer</th><th>Address</th><th>Phone</th><th>Cans</th><th>Delivery Boy</th><th>Time</th><th>Status</th><th>Update</th></tr></thead><tbody>{% for delivery in deliveries %}<tr><td>{{ delivery.customer.name }}</td><td>{{ delivery.customer.address }}</td><td>{{ delivery.customer.phone }}</td><td>{{ delivery.number_of_cans }}</td><td>{{ delivery.delivery_boy }}</td><td>{{ delivery.delivery_time.strftime('%d %b %Y %I:%M %p') }}</td><td><span class="badge text-bg-{{ 'success' if delivery.status == 'Delivered' else 'warning' }}">{{ delivery.status }}</span></td><td><form method="post" action="{{ url_for('delivery_status', delivery_id=delivery.id) }}" class="status-form"><select class="form-select form-select-sm" name="status" onchange="this.form.submit()">{% for s in ['Pending','Out For Delivery','Delivered'] %}<option {{ 'selected' if delivery.status == s else '' }}>{{ s }}</option>{% endfor %}</select></form></td></tr>{% else %}<tr><td colspan="8" class="text-center">No deliveries found.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}
